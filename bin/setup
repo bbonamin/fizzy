@@ -16,49 +16,50 @@ if [ -n "$SAAS" ]; then
   export BUNDLE_GEMFILE="Gemfile.saas"
 fi
 
-# Install gum if needed
-if ! command -v gum &>/dev/null; then
+# Install dependencies via Homebrew or pacman
+if command -v brew &>/dev/null; then
   echo
-  echo "▸ Installing gum"
-  if command -v pacman &>/dev/null; then
+  echo "▸ Installing dependencies from Brewfile"
+  brew bundle install
+  echo
+elif command -v pacman &>/dev/null; then
+  # Install gum if needed
+  if ! command -v gum &>/dev/null; then
+    echo
+    echo "▸ Installing gum"
     sudo pacman -S --noconfirm gum
-  elif command -v brew &>/dev/null; then
-    brew install gum
-  else
+    echo
+  fi
+
+  # Install mise if needed
+  if ! command -v mise &>/dev/null; then
+    echo
+    echo "▸ Installing mise"
+    sudo pacman -S --noconfirm mise
+    echo
+  fi
+
+  # Install gh if needed
+  if ! command -v gh &>/dev/null; then
+    echo
+    echo "▸ Installing GitHub CLI"
+    sudo pacman -S --noconfirm gh
+    echo
+  fi
+else
+  # No package manager available
+  if ! command -v gum &>/dev/null; then
     echo "Please install gum: https://github.com/charmbracelet/gum"
     exit 1
   fi
-  echo
-fi
-
-# Install mise if needed
-if ! command -v mise &>/dev/null; then
-  echo
-  echo "▸ Installing mise"
-  if command -v pacman &>/dev/null; then
-    sudo pacman -S --noconfirm mise
-  elif command -v brew &>/dev/null; then
-    brew install mise
-  else
+  if ! command -v mise &>/dev/null; then
     echo "Please install mise: https://mise.jdx.dev/installing-mise.html#installation-methods"
     exit 1
   fi
-  echo
-fi
-
-# Install gh if needed
-if ! command -v gh &>/dev/null; then
-  echo
-  echo "▸ Installing GitHub CLI"
-  if command -v pacman &>/dev/null; then
-    sudo pacman -S --noconfirm gh
-  elif command -v brew &>/dev/null; then
-    brew install gh
-  else
+  if ! command -v gh &>/dev/null; then
     echo "Please install GitHub CLI: https://github.com/cli/cli#installation"
     exit 1
   fi
-  echo
 fi
 
 step() {
